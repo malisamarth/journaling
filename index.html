@@ -6,8 +6,6 @@
 <meta name="theme-color" content="#0d172b">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3CradialGradient id='g' cx='.38' cy='.36' r='.7'%3E%3Cstop offset='0' stop-color='%23fff1d6'/%3E%3Cstop offset='1' stop-color='%23557aae'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='16' cy='16' r='13' fill='url(%23g)'/%3E%3C/svg%3E">
 <title>Stillwater Journal</title>
-<!-- Paste your Google OAuth Web client ID here to turn on Google Drive sync (see README). Leave empty for browser-only storage. -->
-<meta name="google-client-id" content="">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -132,16 +130,6 @@ body.focus-mode .top:hover, body.focus-mode .top:focus-within { opacity: 1; poin
   backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
 .phase-btn:hover { color: var(--ink); }
 .phase-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--glow); box-shadow: 0 0 10px var(--glow); flex: none; }
-.drive-btn svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; flex: none; }
-.drive-pip { width: 7px; height: 7px; border-radius: 50%; background: var(--ink-faint); flex: none; }
-.drive-btn[data-state="synced"] .drive-pip { background: var(--mood-3); }
-.drive-btn[data-state="syncing"] .drive-pip, .drive-btn[data-state="connecting"] .drive-pip { background: var(--mood-4); animation: pulse 1.2s ease-in-out infinite; }
-.drive-btn[data-state="paused"] .drive-pip, .drive-btn[data-state="error"] .drive-pip { background: var(--mood-5); }
-@keyframes pulse { 50% { opacity: .3; } }
-.drive-menu { position: fixed; z-index: 45; padding: 14px; display: flex; flex-direction: column; gap: 10px; width: min(300px, calc(100vw - 32px)); background: var(--paper); }
-.drive-menu p { margin: 0; font-size: var(--step--1); color: var(--ink-soft); overflow-wrap: anywhere; }
-.drive-menu .who { color: var(--ink); font-weight: 600; }
-.drive-menu .row { display: flex; gap: 8px; flex-wrap: wrap; }
 
 main { flex: 1; width: 100%; max-width: 1180px; margin: 0 auto; padding-block: 8px 64px; }
 .view { animation: rise .9s var(--ease) both; }
@@ -286,8 +274,6 @@ body.focus-mode .write-bar:hover, body.focus-mode .write-bar:focus-within { opac
 .editor a { color: var(--accent); text-underline-offset: 3px; }
 .editor img { display: block; max-width: 100%; height: auto; border-radius: 12px; margin: .4em 0; box-shadow: 0 18px 40px -24px rgba(0,0,0,.5); }
 .editor img.uploading { opacity: .45; filter: blur(2px); }
-.img-missing { min-height: 120px; width: 100%; background: color-mix(in srgb, var(--ink) 6%, transparent); border: 1px dashed var(--line);
-  color: var(--ink-faint); font: 500 .8rem var(--font-ui); padding: 1rem; box-shadow: none !important; }
 .editor ::selection { background: color-mix(in srgb, var(--accent) 35%, transparent); }
 .editor.drop { box-shadow: 0 0 0 2px var(--accent); border-radius: 8px; }
 body.focus-mode .editor > *:not(.is-current) { opacity: .38; }
@@ -362,8 +348,6 @@ body.focus-mode .editor > *:not(.is-current) { opacity: .38; }
 .phase-menu small { color: var(--ink-faint); font-variant-numeric: tabular-nums; }
 .phase-menu hr { border: 0; border-top: 1px solid var(--line); margin: 4px 0; }
 
-.phase-btn { white-space: nowrap; flex: none; }
-@media (max-width: 920px) { .drive-btn .drive-label { display: none; } }
 @media (max-width: 860px) {
   .home-grid { grid-template-columns: minmax(0, 1fr); align-items: start; padding-top: 20px; }
 }
@@ -371,7 +355,7 @@ body.focus-mode .editor > *:not(.is-current) { opacity: .38; }
   .top { flex-wrap: wrap; gap: 10px; }
   .nav { order: 3; width: 100%; justify-content: space-between; }
   .nav a { flex: 1; text-align: center; padding: 8px 6px; }
-  .phase-btn .phase-label, .drive-btn .drive-label { display: none; }
+  .phase-btn .phase-label { display: none; }
   .sheet { border-radius: 16px; padding-top: 24px; }
   .editor { font-size: 1.1rem; }
 }
@@ -395,10 +379,6 @@ body.focus-mode .editor > *:not(.is-current) { opacity: .38; }
       <a href="#write" data-nav="write">Write</a>
       <a href="#journal" data-nav="journal">Journal</a>
     </nav>
-    <button class="phase-btn drive-btn" id="driveBtn" type="button" data-state="off" hidden>
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.2 9.1 4.5 4.5 0 0 0 7 18z"/></svg>
-      <span class="drive-label" id="driveLabel">Connect Google Drive</span><span class="drive-pip" aria-hidden="true"></span>
-    </button>
     <button class="phase-btn" id="phaseBtn" type="button" aria-haspopup="menu" aria-expanded="false">
       <span class="phase-dot" aria-hidden="true"></span><span class="phase-label" id="phaseBtnLabel">Night</span>
     </button>
@@ -477,9 +457,9 @@ body.focus-mode .editor > *:not(.is-current) { opacity: .38; }
           <p id="libCount">Every page you've written, gathered in one place.</p>
           <div class="cta-row">
             <a class="btn btn-primary btn-small" href="#write">New page</a>
-            <button class="btn btn-ghost btn-small" id="exportBtn" type="button">Export as Markdown</button>
-            <button class="btn btn-ghost btn-small" id="backupBtn" type="button">Back up</button>
-            <button class="btn btn-ghost btn-small" id="restoreBtn" type="button">Restore</button>
+            <button class="btn btn-ghost btn-small" id="exportBtn" type="button" hidden>Export as Markdown</button>
+            <button class="btn btn-ghost btn-small" id="backupBtn" type="button" hidden>Back up</button>
+            <button class="btn btn-ghost btn-small" id="restoreBtn" type="button" hidden>Restore</button>
             <input type="file" id="restoreInput" accept="application/json,.json" hidden>
           </div>
         </div>
@@ -505,7 +485,6 @@ body.focus-mode .editor > *:not(.is-current) { opacity: .38; }
 <div class="bubble" id="bubble" role="toolbar" aria-label="Selection formatting"></div>
 <div class="glass drawer" id="drawer" role="menu" aria-label="More tools" hidden></div>
 <div class="glass phase-menu" id="phaseMenu" role="menu" hidden></div>
-<div class="glass drive-menu" id="driveMenu" role="dialog" aria-label="Google Drive" hidden></div>
 <div class="glass lapse" id="lapse" hidden><span>A day at the lake</span><strong id="lapseTime">06:00</strong><button class="btn btn-ghost btn-small" id="lapseStop" type="button">Stop</button></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -555,267 +534,61 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let toastTimer;
 function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2600); }
 
-/* ================= storage =================
-   Local-first. This browser keeps a working copy (pages in localStorage, pictures in IndexedDB) so the
-   journal opens instantly and works offline. When the visitor connects Google Drive, every page is also
-   kept as a JSON file in a "Stillwater Journal" folder in their own Drive, and pictures in its Images folder.
-   No other server is involved. */
+/* ================= storage ================= */
+// Entries live in the viewer's private db subtree (data/users/<id>/...). Without db (a local file, signed out)
+// they fall back to this browser's storage, and the page says so.
 const Store = (() => {
-  const listeners = new Set();
-  let ns = null, st = null;
-  const blank = () => ({ docs: {}, dirty: [], files: {}, images: {}, dirtyImages: [], folders: {} });
-  const keyFor = acct => 'stillwater.v2' + (acct ? ':' + acct : '');
+  const docs = new Map(); const listeners = new Set();
+  let mode = 'local', col = null, ready = false, loadNote = '';
+  const queue = new Map();
+  const LS_KEY = 'stillwater.v1';
   const emit = () => listeners.forEach(f => f());
-  function persist() { try { localStorage.setItem(ns, JSON.stringify(st)); } catch { toast("This browser's storage is full. Connect Google Drive or delete a few pages."); } }
-  function markDirty(id) { if (!st.dirty.includes(id)) st.dirty.push(id); }
-  function load(acct) {
-    ns = keyFor(acct);
-    try { st = Object.assign(blank(), JSON.parse(lsGet(ns) || 'null') || {}); } catch { st = blank(); }
-    if (!acct) { // bring over pages saved by the first version of this site
-      try { const old = JSON.parse(lsGet('stillwater.v1') || 'null');
-        if (old) { for (const [k, v] of Object.entries(old)) if (!st.docs[k]) { st.docs[k] = v; markDirty(k); } persist(); lsSet('stillwater.v1', null); } } catch {}
+  const loadLocal = () => { try { const raw = JSON.parse(lsGet(LS_KEY) || '{}'); for (const [k, v] of Object.entries(raw)) docs.set(k, v); } catch {} };
+  const saveLocal = () => { try { localStorage.setItem(LS_KEY, JSON.stringify(Object.fromEntries(docs))); } catch { toast("This browser's storage is full. Remove an image or two."); } };
+
+  async function init() {
+    let db = null, user = null;
+    try { if (window.claude?.use) { [db, user] = await Promise.all([claude.use('db'), claude.use('user')]); } } catch {}
+    const uid = user ? await user.id() : null;
+    if (db && uid) {
+      mode = 'db'; col = db.collection('data/users/' + uid);
+      const timer = setTimeout(() => { loadNote = "Your pages can't be reached yet. They'll appear when the connection returns."; emit(); }, 10000);
+      col.onSnapshot(snap => {
+        if (!snap.metadata.fromCache) { clearTimeout(timer); loadNote = ''; }
+        docs.clear(); for (const d of snap.docs) docs.set(d.id, { ...d.data(), id: d.id });
+        ready = true; emit();
+      }, () => { clearTimeout(timer); ready = true; loadNote = 'Your pages could not be loaded in this view.'; emit(); });
+    } else {
+      mode = 'local'; loadLocal(); ready = true;
+      loadNote = 'Pages are saved in this browser only.'; emit();
     }
+  }
+  async function flush(id) {
+    const q = queue.get(id); if (!q || q.busy) return;
+    if (q.next === undefined) { queue.delete(id); return; }
+    const job = q.next; q.next = undefined; q.busy = true;
+    try { const ref = col.doc(id); if (job === null) await ref.delete(); else await ref.set(job); }
+    catch (e) {
+      if (e?.code === 'quota_exceeded') toast('Storage is full. Delete some pages to keep writing.');
+      else if (e?.code === 'invalid_argument') toast("This page couldn't be saved. It may be too long for one entry.");
+      else toast("Couldn't save just now. Your words are still on the page.");
+    }
+    q.busy = false; flush(id);
+  }
+  function write(id, data) {
+    if (data === null) docs.delete(id); else docs.set(id, { ...data, id });
     emit();
+    if (mode === 'local') { saveLocal(); return; }
+    const body = data === null ? null : (({ id: _, ...rest }) => rest)(data);
+    const q = queue.get(id) || { busy: false, next: undefined }; q.next = body; queue.set(id, q); flush(id);
   }
   return {
-    load,
-    adopt(acct, mergeAnon) {
-      let anon = null; if (mergeAnon) { try { anon = JSON.parse(lsGet(keyFor(null)) || 'null'); } catch {} }
-      load(acct);
-      if (anon?.docs) {
-        for (const [id, d] of Object.entries(anon.docs)) { const mine = st.docs[id]; if (!mine || (mine.updatedAt || 0) < (d.updatedAt || 0)) { st.docs[id] = d; markDirty(id); } }
-        for (const im of anon.dirtyImages || []) if (!st.dirtyImages.includes(im)) st.dirtyImages.push(im);
-        lsSet(keyFor(null), null); persist(); emit();
-      }
-    },
-    forget(acct) { lsSet(keyFor(acct), null); load(null); },
-    put(doc, { keepTime } = {}) {
-      const d = { ...doc, updatedAt: keepTime && doc.updatedAt ? doc.updatedAt : Date.now() };
-      st.docs[d.id] = d; markDirty(d.id); persist(); emit(); Drive.schedulePush();
-    },
-    remove(id) { const d = st.docs[id]; if (!d) return; st.docs[id] = { id, kind: d.kind, deleted: true, updatedAt: Date.now() }; markDirty(id); persist(); emit(); Drive.schedulePush(); },
-    get: id => { const d = st.docs[id]; return d && !d.deleted ? d : undefined; },
-    all: () => Object.values(st.docs).filter(d => !d.deleted),
-    entries: () => Object.values(st.docs).filter(d => d.kind === 'entry' && !d.deleted).sort((a, b) => b.createdAt - a.createdAt),
-    addImage(id) { if (!st.dirtyImages.includes(id)) st.dirtyImages.push(id); persist(); Drive.schedulePush(); },
-    // used by the sync engine
-    state: () => st, save() { persist(); emit(); }, quietSave: persist,
-    on: f => listeners.add(f), ready: true,
+    init, put: d => write(d.id, d), remove: id => write(id, null),
+    get: id => docs.get(id), all: () => [...docs.values()],
+    entries: () => [...docs.values()].filter(d => d.kind === 'entry').sort((a, b) => b.createdAt - a.createdAt),
+    on: f => listeners.add(f), get ready() { return ready; }, get note() { return loadNote; }, get mode() { return mode; },
   };
 })();
-
-/* pictures: blobs in IndexedDB, referenced from pages as src="swimg:<id>" */
-const BLANK = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
-const Images = (() => {
-  let dbp = null; const urls = new Map(); const pending = new Map();
-  const open = () => dbp || (dbp = new Promise((res, rej) => {
-    try { const r = indexedDB.open('stillwater', 1); r.onupgradeneeded = () => r.result.createObjectStore('images'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); } catch (e) { rej(e); }
-  }));
-  async function run(mode, fn) { const db = await open(); return new Promise((res, rej) => { const t = db.transaction('images', mode); const req = fn(t.objectStore('images')); t.oncomplete = () => res(req && req.result); t.onerror = t.onabort = () => rej(t.error); }); }
-  const valid = id => typeof id === 'string' && /^im-[a-z0-9]{6,40}$/.test(id);
-  const getBlob = id => run('readonly', s => s.get(id)).catch(() => null);
-  const put = (id, blob) => run('readwrite', s => s.put(blob, id));
-  async function url(id) {
-    if (!valid(id)) return null;
-    if (urls.has(id)) return urls.get(id);
-    if (pending.has(id)) return pending.get(id);
-    const p = (async () => {
-      let b = await getBlob(id);
-      if (!b) { try { b = await Drive.fetchImage(id); } catch { b = null; } if (b) await put(id, b).catch(() => {}); }
-      if (!b) return null; const u = URL.createObjectURL(b); urls.set(id, u); return u;
-    })();
-    pending.set(id, p); const u = await p; pending.delete(id); return u;
-  }
-  return {
-    valid, getBlob, put, url,
-    async save(blob) { const id = 'im-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); await put(id, blob); urls.set(id, URL.createObjectURL(blob)); Store.addImage(id); return id; },
-    prep(root) { root.querySelectorAll('img').forEach(img => { const s = img.getAttribute('src') || ''; if (s.startsWith('swimg:')) { img.dataset.sw = s.slice(6); img.src = BLANK; } }); },
-    async hydrate(root) {
-      for (const img of root.querySelectorAll('img[data-sw]')) {
-        const u = await url(img.dataset.sw);
-        if (u) { img.src = u; img.classList.remove('img-missing'); }
-        else { img.classList.add('img-missing'); img.alt = Drive.enabled ? 'This picture is in Google Drive. Connect Drive to see it.' : 'This picture is not in this browser.'; }
-      }
-    },
-  };
-})();
-
-/* Google Drive sync, straight from the browser with the drive.file scope (the app only sees files it made) */
-const Drive = (() => {
-  const CLIENT_ID = (document.querySelector('meta[name="google-client-id"]')?.content || '').trim();
-  const SCOPE = 'https://www.googleapis.com/auth/drive.file';
-  const API = 'https://www.googleapis.com/drive/v3/', UP = 'https://www.googleapis.com/upload/drive/v3/';
-  const enabled = !!CLIENT_ID;
-  let token = null, tokenExp = 0, client = null, gisPromise = null;
-  let account = enabled ? lsGet('stillwater.account') : null, name = '';
-  let status = enabled && account ? 'paused' : 'off', lastSync = 0, busy = false, pushTimer = null, retryTimer = null;
-  const listeners = new Set();
-  const setStatus = s => { status = s; listeners.forEach(f => f()); };
-  const idle = () => setStatus(account ? 'paused' : 'off');
-
-  function loadGis() {
-    return gisPromise || (gisPromise = new Promise((res, rej) => {
-      const s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.async = true;
-      s.onload = () => res(); s.onerror = () => { gisPromise = null; rej(new Error('gis')); }; document.head.append(s);
-    }));
-  }
-  function initClient() {
-    if (client || !window.google?.accounts?.oauth2) return;
-    client = google.accounts.oauth2.initTokenClient({
-      client_id: CLIENT_ID, scope: SCOPE, callback: onToken,
-      error_callback: e => { idle(); if (e?.type !== 'popup_closed') toast("Google sign-in couldn't open. Allow pop-ups for this site and try again."); },
-    });
-  }
-  // must run straight from a click so the browser allows Google's sign-in window
-  function connect() {
-    if (!enabled) return;
-    if (!client) {
-      setStatus('connecting');
-      loadGis().then(() => { initClient(); idle(); toast('Google sign-in is ready. Press the button once more.'); })
-        .catch(() => { idle(); toast("Google sign-in couldn't load. Check your connection."); });
-      return;
-    }
-    setStatus('connecting');
-    client.requestAccessToken(account ? { prompt: '', login_hint: account } : { prompt: 'consent' });
-  }
-  async function onToken(resp) {
-    if (resp.error) { idle(); return; }
-    if (!google.accounts.oauth2.hasGrantedAllScopes(resp, SCOPE)) { idle(); toast('Stillwater needs permission to keep its files in your Drive.'); return; }
-    token = resp.access_token; tokenExp = Date.now() + (Number(resp.expires_in) || 3600) * 1000;
-    try {
-      const about = await api('about', { query: { fields: 'user(emailAddress,displayName)' } });
-      const email = about.user?.emailAddress || 'google'; name = about.user?.displayName || '';
-      if (email !== account) { Store.adopt(email, !account); account = email; lsSet('stillwater.account', email); }
-    } catch (e) { fail(e); return; }
-    sync();
-  }
-  async function api(path, { method = 'GET', query, body, headers = {}, raw, upload } = {}) {
-    if (!token || Date.now() > tokenExp - 30000) { token = null; throw { code: 'auth' }; }
-    const url = (upload ? UP : API) + path + (query ? '?' + new URLSearchParams(Object.entries(query).filter(([, v]) => v != null)) : '');
-    let r;
-    try { r = await fetch(url, { method, headers: { Authorization: 'Bearer ' + token, ...headers }, body }); }
-    catch { throw { code: 'network' }; }
-    if (r.status === 401) { token = null; throw { code: 'auth' }; }
-    if (!r.ok) throw { code: 'http', status: r.status };
-    if (raw) return r;
-    if (r.status === 204) return null;
-    const t = await r.text(); return t ? JSON.parse(t) : null;
-  }
-  function fail(e) {
-    if (e?.code === 'auth') { setStatus('paused'); return; }
-    setStatus('error'); clearTimeout(retryTimer); retryTimer = setTimeout(sync, 30000);
-  }
-  const multipart = (meta, blob) => { const fd = new FormData(); fd.append('metadata', new Blob([JSON.stringify(meta)], { type: 'application/json' })); fd.append('file', blob); return fd; };
-  async function listAll(q, fields) {
-    const files = []; let pageToken;
-    do { const r = await api('files', { query: { q, fields: `nextPageToken,files(${fields})`, pageSize: 1000, pageToken, spaces: 'drive' } }); files.push(...r.files); pageToken = r.nextPageToken; } while (pageToken);
-    return files;
-  }
-  async function folder(role, title, parent) {
-    const S = Store.state(); if (S.folders[role]) return S.folders[role];
-    const found = await api('files', { query: { q: `appProperties has { key='sw_role' and value='${role}' } and mimeType='application/vnd.google-apps.folder' and trashed=false`, fields: 'files(id)', spaces: 'drive' } });
-    let id = found.files[0]?.id;
-    if (!id) id = (await api('files', { method: 'POST', query: { fields: 'id' }, headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name: title, mimeType: 'application/vnd.google-apps.folder', appProperties: { sw_role: role }, ...(parent ? { parents: [parent] } : {}) }) })).id;
-    S.folders[role] = id; Store.quietSave(); return id;
-  }
-  async function folders() { const root = await folder('root', 'Stillwater Journal'); return { entries: await folder('entries', 'Entries', root), images: await folder('images', 'Images', root) }; }
-  const fileName = d => d.kind === 'ritual' ? `Daily ritual ${d.date || ''}.json`
-    : `${dayKey(new Date(d.createdAt || Date.now()))} ${(d.title || firstLine(d.text) || 'Untitled').replace(/[\\/:*?"<>|]/g, '').slice(0, 60)}.json`;
-  const okDoc = d => d && typeof d === 'object' && typeof d.id === 'string' && /^(e|r)-[\w-]{1,60}$/.test(d.id) && (d.kind === 'entry' || d.kind === 'ritual');
-
-  async function pull() {
-    const f = await folders(); const S = Store.state();
-    const remote = await listAll(`'${f.entries}' in parents and trashed=false`, 'id,appProperties');
-    const seen = new Set();
-    for (const file of remote) {
-      const id = file.appProperties?.sw_id; if (!id) continue; seen.add(id); S.files[id] = file.id;
-      const upd = +file.appProperties.sw_updated || 0; const local = S.docs[id];
-      if (!local || (local.updatedAt || 0) < upd) {
-        const doc = await api('files/' + file.id, { query: { alt: 'media' } });
-        if (okDoc(doc) && doc.id === id) { S.docs[id] = doc; S.dirty = S.dirty.filter(x => x !== id); }
-      } else if ((local.updatedAt || 0) > upd && !S.dirty.includes(id)) S.dirty.push(id);
-    }
-    for (const id of Object.keys(S.docs)) {
-      if (seen.has(id)) continue;
-      const known = !!S.files[id], dirty = S.dirty.includes(id);
-      if (known && !dirty) { delete S.docs[id]; delete S.files[id]; }           // removed on another device
-      else if (S.docs[id].deleted && !known) { delete S.docs[id]; S.dirty = S.dirty.filter(x => x !== id); }
-      else if (!dirty) S.dirty.push(id);
-    }
-    Store.save();
-  }
-  async function push() {
-    const S = Store.state(); const f = await folders();
-    for (const id of [...S.dirty]) {
-      const d = S.docs[id];
-      if (d && d.deleted) {
-        if (S.files[id]) { try { await api('files/' + S.files[id], { method: 'DELETE' }); } catch (e) { if (e.status !== 404) throw e; } delete S.files[id]; }
-        if (S.docs[id] === d) delete S.docs[id];
-      } else if (d) {
-        const meta = { name: fileName(d), mimeType: 'application/json', appProperties: { sw_id: id, sw_kind: d.kind, sw_updated: String(d.updatedAt || 0) } };
-        const blob = new Blob([JSON.stringify(d)], { type: 'application/json' });
-        let fid = S.files[id];
-        if (fid) { try { await api('files/' + fid, { method: 'PATCH', upload: true, query: { uploadType: 'multipart', fields: 'id' }, body: multipart(meta, blob) }); } catch (e) { if (e.status === 404) fid = null; else throw e; } }
-        if (!fid) { fid = (await api('files', { method: 'POST', upload: true, query: { uploadType: 'multipart', fields: 'id' }, body: multipart({ ...meta, parents: [f.entries] }, blob) })).id; S.files[id] = fid; }
-      }
-      if (S.docs[id] === d || !S.docs[id]) S.dirty = S.dirty.filter(x => x !== id);
-      Store.quietSave();
-    }
-    for (const imgId of [...S.dirtyImages]) {
-      if (Images.valid(imgId) && !S.images[imgId]) {
-        const blob = await Images.getBlob(imgId);
-        if (blob) {
-          const ext = ((blob.type || 'image/jpeg').split('/')[1] || 'jpg').replace('jpeg', 'jpg');
-          S.images[imgId] = (await api('files', { method: 'POST', upload: true, query: { uploadType: 'multipart', fields: 'id' },
-            body: multipart({ name: imgId + '.' + ext, parents: [f.images], appProperties: { sw_img: imgId } }, blob) })).id;
-        }
-      }
-      S.dirtyImages = S.dirtyImages.filter(x => x !== imgId); Store.quietSave();
-    }
-    Store.save();
-  }
-  async function run(fn) {
-    if (!token) { if (account && status !== 'connecting') setStatus('paused'); return; }
-    if (busy) { schedulePush(); return; }
-    busy = true; setStatus('syncing');
-    try { await fn(); lastSync = Date.now(); setStatus('synced'); }
-    catch (e) { if (e?.status === 404) Store.state().folders = {}; fail(e); }
-    finally { busy = false; }
-  }
-  const sync = () => run(async () => { await pull(); await push(); });
-  function schedulePush() { if (!token) return; clearTimeout(pushTimer); pushTimer = setTimeout(() => run(push), 1500); }
-  async function fetchImage(imgId) {
-    if (!token || !Images.valid(imgId)) return null; const S = Store.state();
-    let fid = S.images[imgId];
-    if (!fid) {
-      const r = await api('files', { query: { q: `appProperties has { key='sw_img' and value='${imgId}' } and trashed=false`, fields: 'files(id)', spaces: 'drive' } });
-      fid = r.files[0]?.id; if (!fid) return null; S.images[imgId] = fid; Store.quietSave();
-    }
-    return (await api('files/' + fid, { query: { alt: 'media' }, raw: true })).blob();
-  }
-  function disconnect() {
-    try { if (token && window.google?.accounts?.oauth2) google.accounts.oauth2.revoke(token, () => {}); } catch {}
-    token = null; const acct = account; account = null; name = ''; lsSet('stillwater.account', null);
-    Store.forget(acct); setStatus('off');
-  }
-  if (enabled) {
-    loadGis().then(initClient).catch(() => {});
-    document.addEventListener('visibilitychange', () => { if (!document.hidden && token && Date.now() - lastSync > 60000) sync(); });
-    setInterval(() => { if (token && !document.hidden) sync(); }, 120000);
-  }
-  return {
-    enabled, connect, disconnect, sync, schedulePush, fetchImage,
-    on: f => listeners.add(f), get status() { return status; }, get account() { return account; }, get name() { return name; },
-    get lastSync() { return lastSync; }, pending: () => Store.state().dirty.length + Store.state().dirtyImages.length,
-  };
-})();
-function storageNote() {
-  if (!Drive.enabled) return 'Pages are saved in this browser only. Use Back up on the Journal page now and then.';
-  if (Drive.status === 'off') return 'Pages are saved in this browser only. Connect Google Drive to keep them safe and use them on your other devices.';
-  if (Drive.status === 'paused') return "Google Drive is paused. Reconnect to sync what you've written here.";
-  return '';
-}
 
 /* ================= time of day ================= */
 let override = lsGet('stillwater.phase');
@@ -1176,17 +949,11 @@ function card(e, label) {
   const d = new Date(e.createdAt);
   return el('a', { class: 'glass card', href: '#entry-' + e.id },
     el('div', { class: 'card-top' }, el('span', { class: label ? 'otd' : '', text: label || fmtDate(d, { weekday: 'short', day: 'numeric', month: 'short' }) + ' · ' + fmtTime(d) }), el('span', { text: PHASES[e.phase]?.name || '' })),
-    coverImg(e.cover),
+    e.cover && safeSrc(e.cover) ? el('img', { class: 'card-img', src: e.cover, alt: '', loading: 'lazy' }) : null,
     el('h3', { text: e.title || firstLine(e.text) || 'Untitled' }),
     el('p', { text: excerpt(e) }),
     el('div', { class: 'card-foot' }, e.mood ? el('span', { class: 'dot', style: `background:var(--mood-${e.mood})`, title: MOODS[e.mood - 1].name }) : null,
       `${(e.words || 0).toLocaleString()} words`, ...(e.tags || []).slice(0, 3).map(t => el('span', { class: 'tag', text: '#' + t }))));
-}
-
-function coverImg(src) {
-  if (!src || !safeSrc(src)) return null;
-  if (src.startsWith('swimg:')) return el('img', { class: 'card-img', src: BLANK, 'data-sw': src.slice(6), alt: '' });
-  return el('img', { class: 'card-img', src, alt: '', loading: 'lazy' });
 }
 
 function renderHomeData() {
@@ -1215,9 +982,9 @@ function renderHomeData() {
     for (const e of list) cards.append(card(e));
     if (past) { const c = new Date(past.createdAt); const yrs = now.getFullYear() - c.getFullYear();
       cards.append(card(past, c.getMonth() === now.getMonth() ? `${yrs} year${yrs > 1 ? 's' : ''} ago today` : 'A month ago today')); }
-    recent.append(cards); Images.hydrate(cards);
+    recent.append(cards);
   }
-  if (storageNote()) recent.append(el('p', { class: 'status-note', text: storageNote() }));
+  if (Store.note) recent.append(el('p', { class: 'status-note', text: Store.note }));
 }
 
 $('#nextPrompt').addEventListener('click', () => { promptIndex++; renderHomeChrome(); });
@@ -1385,7 +1152,9 @@ function toggleMark() {
 function insertDivider() { cmd('insertHorizontalRule'); const hr = [...editor.querySelectorAll('hr')].pop(); if (hr && !hr.nextElementSibling) { const p = el('p'); p.append(el('br')); hr.after(p); placeCaret(p); } }
 function placeCaret(node, atEnd = false) { const r = document.createRange(); r.selectNodeContents(node); r.collapse(!atEnd); const s = getSelection(); s.removeAllRanges(); s.addRange(r); }
 
-/* images: shrunk, kept in IndexedDB, and copied to Google Drive when it's connected */
+/* images: uploaded to the artifact's own file store when it can, otherwise shrunk and kept with the page */
+let assetsApi = null;
+(async () => { try { assetsApi = window.claude?.use ? await claude.use('assets') : null; } catch {} })();
 const imageInput = $('#imageInput');
 function pickImage() { saveSel(); imageInput.value = ''; imageInput.click(); }
 imageInput.addEventListener('change', () => { const f = imageInput.files?.[0]; if (f) addImage(f); });
@@ -1411,17 +1180,14 @@ async function addImage(file) {
   cmd('insertHTML', `<p><img src="${preview}" alt="" class="uploading" data-tmp="${id}"></p><p><br></p>`);
   const node = editor.querySelector(`[data-tmp="${id}"]`);
   try {
-    let imgId = null, fallback = null;
-    try { imgId = await Images.save(await shrink(file, 1800, .85)); }
-    catch { fallback = await blobToDataUrl(await shrink(file, 900, .72)); } // no IndexedDB (e.g. some private windows)
-    if (node) {
-      node.removeAttribute('data-tmp'); node.removeAttribute('class');
-      if (imgId) { node.dataset.sw = imgId; node.src = await Images.url(imgId); } else node.src = fallback;
-    }
+    let src;
+    if (assetsApi) { const blob = await shrink(file, 1800, .86); const r = await assetsApi.upload(blob); src = r.url; }
+    else { const blob = await shrink(file, 900, .72); src = await blobToDataUrl(blob); }
+    if (node) { node.src = src; node.classList.remove('uploading'); node.removeAttribute('data-tmp'); node.removeAttribute('class'); }
     afterEdit();
-  } catch {
+  } catch (e) {
     node?.closest('p')?.remove();
-    toast("That image couldn't be added. Try a smaller one.");
+    toast(e?.code === 'quota_exceeded' || e?.code === 'too_large' ? 'There is no room left for more images.' : "That image couldn't be added. Try a smaller one.");
   } finally { setTimeout(() => URL.revokeObjectURL(preview), 4000); }
 }
 editor.addEventListener('dragover', e => { if ([...(e.dataTransfer?.items || [])].some(i => i.kind === 'file')) { e.preventDefault(); editor.classList.add('drop'); } });
@@ -1533,7 +1299,7 @@ editor.addEventListener('paste', e => {
   cmd('insertHTML', text.replace(/\r/g, '').split(/\n{2,}/).map(p => '<p>' + escapeHtml(p).replace(/\n/g, '<br>') + '</p>').join(''));
 });
 const escapeHtml = s => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const safeSrc = s => /^(swimg:im-[a-z0-9]{6,40}$|https:\/\/|data:image\/(png|jpe?g|webp|gif);)/i.test(s || '');
+const safeSrc = s => /^(\/_blob\/|https:\/\/|data:image\/(png|jpe?g|webp|gif);)/i.test(s || '');
 
 function sanitize(html) {
   const ALLOWED = { P: [], H1: [], H2: [], H3: [], STRONG: [], B: [], EM: [], I: [], U: [], S: [], STRIKE: [], MARK: [], BLOCKQUOTE: [], UL: ['class'], OL: [], LI: ['data-checked'], HR: [], BR: [], A: ['href'], DIV: [], SPAN: [], IMG: ['src', 'alt'] };
@@ -1569,9 +1335,8 @@ function saveNow() {
   clearTimeout(saveTimer); if (!current || !dirty) return;
   if (editor.querySelector('img.uploading')) { saveTimer = setTimeout(saveNow, 800); return; }
   const text = editor.innerText.trim(); const title = titleInput.value.trim();
-  const clone = document.implementation.createHTMLDocument('').body; clone.innerHTML = editor.innerHTML; // inert copy, loads nothing
+  const clone = editor.cloneNode(true);
   clone.querySelectorAll('.is-current').forEach(n => { n.classList.remove('is-current'); if (!n.classList.length) n.removeAttribute('class'); });
-  clone.querySelectorAll('img[data-sw]').forEach(img => { img.setAttribute('src', 'swimg:' + img.dataset.sw); img.removeAttribute('data-sw'); img.removeAttribute('class'); img.setAttribute('alt', ''); });
   const html = sanitize(clone.innerHTML);
   const cover = clone.querySelector('img')?.getAttribute('src') || null;
   if (!text && !title && !cover && !current.mood && !(current.tags || []).length && !Store.get(current.id)) { dirty = false; setSaved('New page'); return; }
@@ -1621,8 +1386,7 @@ function openEditor(entry) {
   const c = new Date(current.createdAt);
   $('#entryDate').textContent = `${fmtDate(c, { weekday: 'long', day: 'numeric', month: 'long' })} · ${fmtTime(c)} · ${PHASES[current.phase]?.name || ''}`;
   titleInput.value = current.title || '';
-  const tpl = document.createElement('template'); tpl.innerHTML = sanitize(current.html) || '<p><br></p>';
-  Images.prep(tpl.content); editor.replaceChildren(tpl.content); Images.hydrate(editor);
+  editor.innerHTML = sanitize(current.html) || '<p><br></p>';
   editor.dataset.placeholder = entry ? 'Keep writing…' : PHASES[phase].prompts[promptIndex % PHASES[phase].prompts.length];
   renderMoods(); renderTags(); updateEmpty();
   setSaved(entry ? 'Saved ' + fmtDate(new Date(current.updatedAt), { day: 'numeric', month: 'short' }) + ', ' + fmtTime(new Date(current.updatedAt)) : 'New page');
@@ -1687,12 +1451,18 @@ function renderLibrary() {
     lib.append(el('section', { class: 'month' }, el('div', { class: 'month-head' }, el('h2', { text: fmtDate(c, { month: 'long', year: 'numeric' }) }), el('span', { text: `${es.length} page${es.length === 1 ? '' : 's'}` })),
       el('div', { class: 'cards' }, ...es.map(e => card(e)))));
   }
-  Images.hydrate(lib);
-  if (storageNote()) lib.append(el('p', { class: 'status-note', text: storageNote() }));
+  if (Store.note) lib.append(el('p', { class: 'status-note', text: Store.note }));
 }
 
-// export + backup as ordinary file downloads
+// export + backup. Inside Claude, files go through the downloads capability; on an ordinary website, a plain download link.
+const inClaude = !!window.claude?.use;
+let dlApi = null;
 async function saveFile(filename, blob) {
+  if (inClaude) {
+    if (!dlApi) { toast('Saving files is not available here.'); return false; }
+    try { await dlApi.save({ filename, data: blob }); return true; }
+    catch (e) { if (e?.code !== 'declined') toast("The file couldn't be saved here."); return false; }
+  }
   const url = URL.createObjectURL(blob); const a = el('a', { href: url, download: filename });
   document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 5000); return true;
 }
@@ -1706,10 +1476,7 @@ $('#exportBtn').addEventListener('click', async () => {
   if (await saveFile(`stillwater-journal-${dayKey(new Date())}.md`, new Blob([journalMarkdown()], { type: 'text/markdown' }))) toast('Journal exported');
 });
 $('#backupBtn').addEventListener('click', async () => {
-  const docs = Store.all(); const images = {};
-  const ids = new Set(docs.flatMap(d => [...String(d.html || '').matchAll(/swimg:(im-[a-z0-9]{6,40})/g)].map(m => m[1])));
-  for (const id of ids) { const b = await Images.getBlob(id); if (b) images[id] = await blobToDataUrl(b); }
-  const data = JSON.stringify({ app: 'stillwater', version: 2, exportedAt: new Date().toISOString(), docs, images });
+  const data = JSON.stringify({ app: 'stillwater', version: 1, exportedAt: new Date().toISOString(), docs: Store.all() });
   if (await saveFile(`stillwater-backup-${dayKey(new Date())}.json`, new Blob([data], { type: 'application/json' }))) toast('Backup saved');
 });
 $('#restoreBtn').addEventListener('click', () => { $('#restoreInput').value = ''; $('#restoreInput').click(); });
@@ -1719,23 +1486,22 @@ $('#restoreInput').addEventListener('change', async () => {
     const parsed = JSON.parse(await f.text());
     if (parsed?.app !== 'stillwater' || !Array.isArray(parsed.docs)) throw new Error('shape');
     let added = 0, kept = 0;
-    for (const [id, url] of Object.entries(parsed.images || {})) {
-      if (!Images.valid(id) || typeof url !== 'string' || !/^data:image\/(png|jpe?g|webp|gif);base64,/.test(url)) continue;
-      if (await Images.getBlob(id)) continue;
-      try { await Images.put(id, await (await fetch(url)).blob()); Store.addImage(id); } catch {}
-    }
     for (const d of parsed.docs) {
-      if (!d || typeof d.id !== 'string' || !/^(e|r)-[\w-]{1,60}$/.test(d.id) || (d.kind !== 'entry' && d.kind !== 'ritual') || d.deleted) continue;
+      if (!d || typeof d.id !== 'string' || !/^(e|r)-[\w-]{1,60}$/.test(d.id) || (d.kind !== 'entry' && d.kind !== 'ritual')) continue;
       const mine = Store.get(d.id);
       if (mine && (mine.updatedAt || 0) >= (d.updatedAt || 0)) { kept++; continue; }
-      Store.put({ ...d, html: typeof d.html === 'string' ? sanitize(d.html) : '' }, { keepTime: true }); added++;
+      Store.put({ ...d, html: typeof d.html === 'string' ? sanitize(d.html) : d.html }); added++;
     }
     toast(added ? `Restored ${added} item${added === 1 ? '' : 's'}${kept ? `, kept ${kept} newer` : ''}` : 'Nothing new in that backup');
   } catch { toast("That file isn't a Stillwater backup."); }
 });
+(async () => {
+  if (inClaude) { try { dlApi = await claude.use('downloads'); } catch {} if (!dlApi) return; }
+  $('#exportBtn').hidden = false; $('#backupBtn').hidden = false; $('#restoreBtn').hidden = false;
+})();
 function toMarkdown(root) {
   const inl = n => [...n.childNodes].map(c => { if (c.nodeType === 3) return c.textContent; const t = c.tagName, s = inl(c);
-    if (t === 'IMG') { const src = c.getAttribute('src') || ''; return src.startsWith('https://') ? `![](${src})` : '(picture)'; }
+    if (t === 'IMG') { const src = c.getAttribute('src') || ''; return src.startsWith('data:') ? '(image)' : `![](${src.startsWith('/') ? location.origin + src : src})`; }
     return t === 'STRONG' || t === 'B' ? `**${s}**` : t === 'EM' || t === 'I' ? `*${s}*` : t === 'S' || t === 'STRIKE' ? `~~${s}~~` : t === 'MARK' ? `==${s}==` : t === 'A' ? `[${s}](${c.getAttribute('href') || ''})` : t === 'BR' ? '  \n' : s; }).join('');
   return [...root.children].map(b => { const t = b.tagName;
     if (t === 'H1') return '## ' + inl(b); if (t === 'H2') return '### ' + inl(b); if (t === 'BLOCKQUOTE') return '> ' + inl(b); if (t === 'HR') return '* * *';
@@ -1761,48 +1527,6 @@ function closePhaseMenu() { phaseMenu.hidden = true; phaseBtn.setAttribute('aria
 phaseBtn.addEventListener('click', e => { e.stopPropagation(); phaseMenu.hidden ? openPhaseMenu() : closePhaseMenu(); });
 document.addEventListener('click', e => { if (!phaseMenu.hidden && !phaseMenu.contains(e.target)) closePhaseMenu(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !phaseMenu.hidden) { closePhaseMenu(); phaseBtn.focus(); } });
-
-/* ================= Google Drive button ================= */
-const driveBtn = $('#driveBtn'), driveMenu = $('#driveMenu');
-const DRIVE_LABEL = { off: 'Connect Google Drive', connecting: 'Connecting…', syncing: 'Syncing…', synced: 'Saved to Drive', paused: 'Reconnect Drive', error: 'Drive offline, retrying' };
-function renderDriveBtn() {
-  driveBtn.hidden = !Drive.enabled; if (!Drive.enabled) return;
-  driveBtn.dataset.state = Drive.status; $('#driveLabel').textContent = DRIVE_LABEL[Drive.status] || 'Google Drive';
-  driveBtn.title = Drive.account ? `Google Drive · ${Drive.account}` : 'Keep your journal in your own Google Drive';
-  if (!driveMenu.hidden) openDriveMenu();
-}
-function openDriveMenu(confirming) {
-  const n = Drive.pending();
-  driveMenu.replaceChildren(
-    el('div', { class: 'eyebrow', text: 'Google Drive' }),
-    el('p', {}, el('span', { class: 'who', text: Drive.name || Drive.account || '' }), Drive.name ? el('br') : null, Drive.name ? Drive.account : null),
-    el('p', { text: (Drive.lastSync ? `Last synced at ${fmtTime(new Date(Drive.lastSync))}. ` : '') + (n ? `${n} change${n === 1 ? '' : 's'} waiting to upload.` : 'Everything is in your Drive, in the "Stillwater Journal" folder.') }),
-    confirming
-      ? el('div', { class: 'confirm' }, el('p', { text: (n ? `${n} change${n === 1 ? " hasn't" : "s haven't"} reached Drive yet and will be lost. ` : '') + 'Your pages stay in Google Drive and leave this browser.' }),
-          el('div', { class: 'row' },
-            el('button', { class: 'btn btn-danger btn-small', type: 'button', onclick: () => { Drive.disconnect(); closeDriveMenu(); toast('Disconnected from Google Drive'); route(); } }, 'Disconnect'),
-            el('button', { class: 'btn btn-ghost btn-small', type: 'button', onclick: () => openDriveMenu() }, 'Cancel')))
-      : el('div', { class: 'row' },
-          Drive.status === 'paused' ? el('button', { class: 'btn btn-primary btn-small', type: 'button', onclick: () => Drive.connect() }, 'Reconnect')
-                                    : el('button', { class: 'btn btn-ghost btn-small', type: 'button', onclick: () => Drive.sync() }, 'Sync now'),
-          el('button', { class: 'btn btn-ghost btn-small', type: 'button', onclick: () => openDriveMenu(true) }, 'Disconnect')));
-  driveMenu.hidden = false;
-  const r = driveBtn.getBoundingClientRect(); driveMenu.style.top = (r.bottom + 8) + 'px';
-  driveMenu.style.left = Math.max(12, Math.min(innerWidth - driveMenu.offsetWidth - 12, r.right - driveMenu.offsetWidth)) + 'px';
-}
-function closeDriveMenu() { driveMenu.hidden = true; }
-driveBtn.addEventListener('click', e => {
-  e.stopPropagation();
-  if (Drive.status === 'off') { Drive.connect(); return; }
-  driveMenu.hidden ? openDriveMenu() : closeDriveMenu();
-});
-document.addEventListener('click', e => { if (!driveMenu.hidden && !driveMenu.contains(e.target)) closeDriveMenu(); });
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && !driveMenu.hidden) { closeDriveMenu(); driveBtn.focus(); } });
-let lastDriveStatus = Drive.status;
-Drive.on(() => {
-  renderDriveBtn();
-  if (Drive.status !== lastDriveStatus) { lastDriveStatus = Drive.status; if (view === 'today') renderHomeData(); if (view === 'journal') renderLibrary(); }
-});
 
 /* ================= routing ================= */
 let view = null, pendingOpen = null;
@@ -1833,12 +1557,11 @@ Store.on(() => {
 });
 
 /* ================= boot ================= */
-Store.load(Drive.account);
-renderDriveBtn();
 document.documentElement.classList.add('boot');
 applyPhase(phase, { instant: true });
 requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.remove('boot')));
 route();
+Store.init();
 setInterval(tickClock, 20000);
 })();
 </script>
